@@ -71,7 +71,7 @@ $data = $collection->filter(function($row) {
     return $row !== 'Joe';
 })->take(1)->execute();
 
-$this->assertEquals($original_data, [
+$this->assertEquals($data, [
     ['id' => 2, 'name' => 'Jane'],
 ]);
 ```
@@ -87,12 +87,40 @@ $data = $collection->sort(function($a, $b) {
     return $row->name;
 })->take(2)->execute();
 
-$this->assertEquals($original_data, ['Jane', 'Joe']);
+$this->assertEquals($data, ['Jane', 'Joe']);
 ```
 
 ## Group By/Index By
 
-TODO
+This is a pretty easy way to handle grouping a collection; both functions are equivalent, turning the given iterator into a keyed hash with the key determined by the given callback method. The key difference is in the result:
+
+- `groupBy` creates a hash of Collections for objects which resulted in a similar key
+- `indexBy` creates a hash of elements based on the calculated key, retaining only the **last** elements to match that key
+
+```php
+$data = $collection->groupBy(function($row) {
+    return substr($row->name, 0, 1);
+});
+
+$this->assertEquals($data, [
+    'J' => new IteratorWrapper([
+        ['id' => 1, 'name' => 'Joe'],
+        ['id' => 2, 'name' => 'Jane']
+    ]),
+    'R' => new IteratorWrapper([
+        ['id' => 3, 'name' => 'Ramirez']
+    ])
+]);
+
+$data = $collection->indexBy(function($row) {
+    return substr($row->name, 0, 1);
+});
+
+$this->assertEquals($data, [
+    'J' => ['id' => 2, 'name' => 'Jane'],
+    'R' => ['id' => 3, 'name' => 'Ramirez']
+]);
+```
 
 ## Find
 
